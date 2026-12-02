@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Packing List</title>
+<title>PackHelper</title>
 <meta name="theme-color" content="#1f45c9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Packing">
+<meta name="apple-mobile-web-app-title" content="PackHelper">
 <style>
 /* VOICE: calm, practical, thumb-friendly
    IDEA: a luggage tag + checklist you tick off at the suitcase
@@ -26,7 +26,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-ap
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hero{background:var(--band);color:#fff;padding:calc(22px + env(safe-area-inset-top)) max(5vw,16px) 20px}
-.hero h1{margin:0 0 14px;font-size:32px;line-height:1.05;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+#edit{min-height:40px;padding:0 16px;border-radius:20px;border:1px solid rgba(255,255,255,.6);background:none;color:#fff;font-weight:500}
+#edit[aria-pressed=true]{background:#fff;color:var(--band)}
+.catdel{display:flex;justify-content:flex-end;padding:8px 12px;border-top:1px solid var(--line)}
+.catdel button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--acc);background:none;color:var(--acc)}
+.idel{width:40px;height:40px;border:0;border-radius:20px;background:none;color:var(--acc);font-size:22px;line-height:1}
+.newcat{display:flex;gap:8px;margin:16px 0}
+.newcat input{flex:1;font:inherit;font-size:16px;padding:0 12px;height:48px;border-radius:12px;border:1px dashed var(--mute);background:var(--card);color:var(--ink)}
+.newcat button{height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--band);color:#fff;font-weight:500}
+.editing .chk{visibility:hidden}
+.hero h1{margin:0;font-size:32px;line-height:1.05;font-weight:700}
 .meter{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .big{font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1}
 .meter span{opacity:.85}
@@ -79,7 +89,7 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
 </head>
 <body>
 <header class="hero">
-  <h1>Packing List</h1>
+  <div class="top"><h1>PackHelper</h1><button id="edit" aria-pressed="false">Edit</button></div>
   <div class="meter"><div class="big" id="pk">0 / 0</div><span>packed</span></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="stats"><div><b id="sItems">0</b> items chosen</div><div><b id="sPcs">0</b> pieces</div><div><b id="sLeft">0</b> left to pack</div></div>
@@ -92,12 +102,13 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
 </nav>
 <main>
   <div id="list"></div>
+  <form class="newcat" id="newcat"><input placeholder="New category…" aria-label="New category name" maxlength="60"><button>Add category</button></form>
   <div class="foot">
     <button id="expand">Expand / collapse all</button>
     <button id="unpack">Untick all</button>
     <button id="reset">Reset everything</button>
   </div>
-  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Your choices are saved on this phone.</p>
+  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Tap Edit to add or delete categories and items. Everything is saved on this phone.</p>
 </main>
 <div class="dlg" id="dlg"><div><p id="dlgTxt"></p><div class="btns"><button id="no">Cancel</button><button class="go" id="yes">Yes</button></div></div></div>
 <script>
@@ -118,7 +129,7 @@ const fresh=()=>{id=0;return Object.entries(BASE).map(([c,items])=>({c,open:true
 let S;
 try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);id=Math.max(0,...S.flatMap(g=>g.items.map(i=>i.id)))}}catch(e){}
 if(!S)S=fresh();
-let filter="all";
+let filter="all",edit=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const list=document.getElementById("list");
 const show=i=>filter==="all"||(filter==="taking"&&i.q>0)||(filter==="left"&&i.q>0&&!i.p)||(filter==="off"&&i.q===0);
@@ -131,12 +142,14 @@ function render(){
     html+=`<section class="cat${g.open?"":" closed"}"><button data-tog="${gi}" aria-expanded="${g.open}"><span>${esc(g.c)}<em>▾</em></span><small>${done}/${take.length} packed</small></button><div class="rows">`;
     html+=vis.map(i=>`<div class="row${i.q===0?" off":""}${i.p&&i.q>0?" done":""}" data-id="${i.id}">
       <button class="chk" data-a="p" ${i.q===0?"disabled":""} aria-label="Packed: ${esc(i.n)}" aria-pressed="${i.p}"><i>${i.p&&i.q>0?"✓":""}</i></button>
-      <span class="name">${esc(i.n)}${i.own?` <button class="del" data-a="x" aria-label="Remove ${esc(i.n)}">remove</button>`:""}</span>
-      <span class="qty"><button data-a="-" aria-label="Fewer ${esc(i.n)}">−</button><output>${i.q}</output><button data-a="+" aria-label="More ${esc(i.n)}">+</button></span></div>`).join("");
-    if(filter==="all")html+=`<form class="add" data-g="${gi}"><input placeholder="Add an item…" aria-label="Add item to ${esc(g.c)}"><button>Add</button></form>`;
+      <span class="name">${esc(i.n)}</span>
+      ${edit?`<button class="idel" data-a="x" aria-label="Delete ${esc(i.n)}">×</button>`:`<span class="qty"><button data-a="-" aria-label="Fewer ${esc(i.n)}">−</button><output>${i.q}</output><button data-a="+" aria-label="More ${esc(i.n)}">+</button></span>`}</div>`).join("");
+    if(edit)html+=`<div class="catdel"><button data-delcat="${gi}">Delete category</button></div>`;
+    if(filter==="all"||edit)html+=`<form class="add" data-g="${gi}"><input placeholder="Add an item…" aria-label="Add item to ${esc(g.c)}"><button>Add</button></form>`;
     html+=`</div></section>`;
   }
-  list.innerHTML=html||`<p class="empty">Nothing here yet.</p>`;
+  list.innerHTML=html||`<p class="empty">${S.length?"Nothing here.":"No categories yet. Add one below."}</p>`;
+  document.body.classList.toggle("editing",edit);
   const all=S.flatMap(g=>g.items),take=all.filter(i=>i.q>0),pk=take.filter(i=>i.p).length;
   document.getElementById("pk").textContent=`${pk} / ${take.length}`;
   document.getElementById("bar").style.width=take.length?`${pk/take.length*100}%`:"0";
@@ -148,6 +161,7 @@ const find=rid=>{for(const g of S)for(const i of g.items)if(i.id===rid)return[g,
 list.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.tog!==undefined){const g=S[+t.dataset.tog];g.open=!g.open;save();render();return}
+  if(t.dataset.delcat!==undefined){const g=S[+t.dataset.delcat];ask(`Delete the category "${g.c}" and its ${g.items.length} items?`,()=>{S=S.filter(x=>x!==g)});return}
   const row=t.closest(".row");if(!row)return;
   const[g,i]=find(+row.dataset.id);if(!i)return;
   const a=t.dataset.a;
@@ -159,8 +173,16 @@ list.addEventListener("click",e=>{
 });
 list.addEventListener("submit",e=>{
   e.preventDefault();const f=e.target,inp=f.querySelector("input"),v=inp.value.trim();
-  if(!v)return;S[+f.dataset.g].items.push({id:++id,n:v,q:1,p:false,own:true});save();render();
+  if(!v)return;const g=S[+f.dataset.g];g.open=true;g.items.push({id:++id,n:v,q:1,p:false,own:true});save();render();
+  const again=list.querySelector(`form[data-g="${f.dataset.g}"] input`);if(again)again.focus();
 });
+document.getElementById("newcat").addEventListener("submit",e=>{
+  e.preventDefault();const inp=e.target.querySelector("input"),v=inp.value.trim();if(!v)return;
+  S.push({c:v,open:true,items:[]});inp.value="";save();render();
+  const forms=list.querySelectorAll("form.add");if(forms.length)forms[forms.length-1].querySelector("input").focus();
+});
+const editBtn=document.getElementById("edit");
+editBtn.addEventListener("click",()=>{edit=!edit;editBtn.setAttribute("aria-pressed",edit);editBtn.textContent=edit?"Done":"Edit";render()});
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
   filter=b.dataset.f;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();
 }));
@@ -170,7 +192,7 @@ const ask=(txt,fn)=>{document.getElementById("dlgTxt").textContent=txt;pending=f
 document.getElementById("no").addEventListener("click",()=>dlg.classList.remove("show"));
 document.getElementById("yes").addEventListener("click",()=>{dlg.classList.remove("show");if(pending)pending();save();render()});
 document.getElementById("unpack").addEventListener("click",()=>ask("Untick every packed item? Quantities stay as they are.",()=>S.forEach(g=>g.items.forEach(i=>i.p=false))));
-document.getElementById("reset").addEventListener("click",()=>ask("Reset everything? All quantities go back to 0 and items you added are removed.",()=>{S=fresh()}));
+document.getElementById("reset").addEventListener("click",()=>ask("Reset everything? The list goes back to the original categories and items, with all quantities at 0.",()=>{S=fresh()}));
 render();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
