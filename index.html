@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packing List</title>
+<meta name="theme-color" content="#1f45c9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Packing">
+<style>
+/* VOICE: calm, practical, thumb-friendly
+   IDEA: a luggage tag + checklist you tick off at the suitcase
+   PICTURE: the live packing meter is the hero, list right under it
+   COLOUR and TYPE: cobalt band, white cards, coral accent; DM Sans
+   LAYOUT: one column, sticky filter bar, collapsible categories */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#0d1220);--card:light-dark(#fff,#161d30);--ink:light-dark(#12172a,#e9ecf5);
+--mute:light-dark(#5d6680,#9aa3bd);--line:light-dark(#e3e7f1,#252e47);
+--band:light-dark(#1f45c9,#1a2f7a);--acc:light-dark(#e8553e,#ff7a63);--ok:light-dark(#1e8e5a,#4cc98d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{background:var(--band);color:#fff;padding:calc(22px + env(safe-area-inset-top)) max(5vw,16px) 20px}
+.hero h1{margin:0 0 14px;font-size:32px;line-height:1.05;font-weight:700}
+.meter{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big{font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1}
+.meter span{opacity:.85}
+.bar{height:10px;background:rgba(255,255,255,.22);border-radius:6px;margin:14px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .3s}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;opacity:.92}
+.stats b{font-size:17px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
+.cat{background:var(--card);border-radius:14px;margin:12px 0;border:1px solid var(--line);overflow:hidden}
+.cat>button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:0;background:none;font-weight:700;font-size:17px;min-height:52px;text-align:left}
+.cat>button small{font-weight:500;color:var(--mute);font-size:14px}
+.cat>button em{font-style:normal;color:var(--mute);margin-left:8px;transition:transform .2s;display:inline-block}
+.cat.closed>button em{transform:rotate(-90deg)}
+.cat.closed .rows{display:none}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px 10px 6px 8px;border-top:1px solid var(--line)}
+.row .name{font-size:16px;overflow-wrap:anywhere}
+.row.off .name{color:var(--mute)}
+.row.done .name{text-decoration:line-through;color:var(--mute)}
+.chk{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
+.chk i{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
+.row:not(.off) .chk i{border-color:var(--mute)}
+.row.done .chk i{background:var(--ok);border-color:var(--ok)}
+.chk:disabled{opacity:.35;cursor:default}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:22px}
+.qty button{width:40px;height:40px;border:0;background:none;font-size:22px;line-height:1;color:var(--band)}
+:root[data-theme=dark] .qty button{color:#9db4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .qty button{color:#9db4ff}}
+.qty output{width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.row.off .qty output{color:var(--mute);font-weight:500}
+.add{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.add input{flex:1;font:inherit;font-size:16px;padding:0 12px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.add button{height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--band);color:#fff;font-weight:500}
+.del{border:0;background:none;color:var(--mute);font-size:13px;padding:0 4px;height:44px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.foot button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+.dlg.show{display:flex}
+.dlg div{background:var(--card);border-radius:16px;padding:20px;max-width:420px;width:100%}
+.dlg p{margin:0 0 16px}
+.dlg .btns{display:flex;gap:10px;justify-content:flex-end}
+.dlg button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.dlg button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>Packing List</h1>
+  <div class="meter"><div class="big" id="pk">0 / 0</div><span>packed</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="stats"><div><b id="sItems">0</b> items chosen</div><div><b id="sPcs">0</b> pieces</div><div><b id="sLeft">0</b> left to pack</div></div>
+</header>
+<nav class="tabs" aria-label="Filter">
+  <button data-f="all" aria-pressed="true">All</button>
+  <button data-f="taking" aria-pressed="false">Taking</button>
+  <button data-f="left" aria-pressed="false">Left to pack</button>
+  <button data-f="off" aria-pressed="false">Not taking</button>
+</nav>
+<main>
+  <div id="list"></div>
+  <div class="foot">
+    <button id="expand">Expand / collapse all</button>
+    <button id="unpack">Untick all</button>
+    <button id="reset">Reset everything</button>
+  </div>
+  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Your choices are saved on this phone.</p>
+</main>
+<div class="dlg" id="dlg"><div><p id="dlgTxt"></p><div class="btns"><button id="no">Cancel</button><button class="go" id="yes">Yes</button></div></div></div>
+<script>
+{
+const BASE={
+"Clothes":["T-shirt","Shirt","Strappy top","Coat / Jacket","Sweater / Cardigan / Hoodie","Trousers / Shorts","Belt","Skirt","Leggings","Socks","Underwear","Bra","Scarf / Gloves","Pyjamas","Slippers & Birkenstocks","Hat / Light scarf","Sunglasses","Glasses","Bikini / Sarong / Beach dress","Beach bag"],
+"Medicines":["Allergodil","Kestine","Mazejik","Aspirin","Rennie","Throat lozenges","Vitamins","Bepanthen","Disinfectant"],
+"Entertainment":["Book","MacBook & charger","Headphones","Powerbank","Phone & headphone chargers","Password notebook","Uno / Bang","Jewellery","Speaker","Apple Watch & charger","Old cable","Polaroid camera","iPad"],
+"Cosmetics":["Lipstick","Mascara","Eyeliner","Bronzer / Blush / Brush","Foundation","Concealer","Eyeshadow / Brush","Hairbrush","Face cleansing water","Eye makeup remover","Tweezers / Scissors","Razor","Sanitary pads","Face cream / Face sunscreen","Hair dryer / Dyson","Sunscreen / Tanning oil","Cotton pads","Cotton buds","Shampoo / Dry shampoo","Toothpaste","Toothbrush","Tissues","Nail file & clippers","Hair straightener / Curling iron","Deodorant","Wet wipes","Hair detangler","Hair ties / Clips"],
+"Documents & Money":["Passport","Residence permit","ID card","Local currency / Transport card","Credit/debit cards & wallet","SIM card","House keys (TR)"],
+"Work":["Laptop","Notebook","Mouse","Laptop charger","Work headset","USB stick (music)","Pen","Work phone"],
+"Extras":["Towel","Fancy dress & bag","Umbrella","Ski boots","Ski gloves","Ski goggles","High heels","Water bottle","Neck pillow","Coach / Longchamp bag","Chewing gum","Uniqlo layering vest","Swimming goggles","DJ stuff"],
+"To-dos before leaving":["Take out the trash","Close the windows","Turn off the internet","Check the fridge","Buy a phone charger","Water the plants","Leave the dishwasher door open"]};
+const KEY="packing-list-v1";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let id=0;
+const fresh=()=>{id=0;return Object.entries(BASE).map(([c,items])=>({c,open:true,items:items.map(n=>({id:++id,n,q:0,p:false,own:false}))}))};
+let S;
+try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);id=Math.max(0,...S.flatMap(g=>g.items.map(i=>i.id)))}}catch(e){}
+if(!S)S=fresh();
+let filter="all";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const list=document.getElementById("list");
+const show=i=>filter==="all"||(filter==="taking"&&i.q>0)||(filter==="left"&&i.q>0&&!i.p)||(filter==="off"&&i.q===0);
+function render(){
+  let html="";
+  for(const[gi,g]of S.entries()){
+    const vis=g.items.filter(show);
+    if(filter!=="all"&&!vis.length)continue;
+    const take=g.items.filter(i=>i.q>0),done=take.filter(i=>i.p).length;
+    html+=`<section class="cat${g.open?"":" closed"}"><button data-tog="${gi}" aria-expanded="${g.open}"><span>${esc(g.c)}<em>▾</em></span><small>${done}/${take.length} packed</small></button><div class="rows">`;
+    html+=vis.map(i=>`<div class="row${i.q===0?" off":""}${i.p&&i.q>0?" done":""}" data-id="${i.id}">
+      <button class="chk" data-a="p" ${i.q===0?"disabled":""} aria-label="Packed: ${esc(i.n)}" aria-pressed="${i.p}"><i>${i.p&&i.q>0?"✓":""}</i></button>
+      <span class="name">${esc(i.n)}${i.own?` <button class="del" data-a="x" aria-label="Remove ${esc(i.n)}">remove</button>`:""}</span>
+      <span class="qty"><button data-a="-" aria-label="Fewer ${esc(i.n)}">−</button><output>${i.q}</output><button data-a="+" aria-label="More ${esc(i.n)}">+</button></span></div>`).join("");
+    if(filter==="all")html+=`<form class="add" data-g="${gi}"><input placeholder="Add an item…" aria-label="Add item to ${esc(g.c)}"><button>Add</button></form>`;
+    html+=`</div></section>`;
+  }
+  list.innerHTML=html||`<p class="empty">Nothing here yet.</p>`;
+  const all=S.flatMap(g=>g.items),take=all.filter(i=>i.q>0),pk=take.filter(i=>i.p).length;
+  document.getElementById("pk").textContent=`${pk} / ${take.length}`;
+  document.getElementById("bar").style.width=take.length?`${pk/take.length*100}%`:"0";
+  document.getElementById("sItems").textContent=take.length;
+  document.getElementById("sPcs").textContent=take.reduce((a,i)=>a+i.q,0);
+  document.getElementById("sLeft").textContent=take.length-pk;
+}
+const find=rid=>{for(const g of S)for(const i of g.items)if(i.id===rid)return[g,i];return[]};
+list.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.tog!==undefined){const g=S[+t.dataset.tog];g.open=!g.open;save();render();return}
+  const row=t.closest(".row");if(!row)return;
+  const[g,i]=find(+row.dataset.id);if(!i)return;
+  const a=t.dataset.a;
+  if(a==="+")i.q=Math.min(99,i.q+1);
+  else if(a==="-"){i.q=Math.max(0,i.q-1);if(!i.q)i.p=false}
+  else if(a==="p"&&i.q>0)i.p=!i.p;
+  else if(a==="x")g.items=g.items.filter(x=>x!==i);
+  save();render();
+});
+list.addEventListener("submit",e=>{
+  e.preventDefault();const f=e.target,inp=f.querySelector("input"),v=inp.value.trim();
+  if(!v)return;S[+f.dataset.g].items.push({id:++id,n:v,q:1,p:false,own:true});save();render();
+});
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  filter=b.dataset.f;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();
+}));
+document.getElementById("expand").addEventListener("click",()=>{const o=!S.every(g=>g.open);S.forEach(g=>g.open=o);save();render()});
+const dlg=document.getElementById("dlg");let pending=null;
+const ask=(txt,fn)=>{document.getElementById("dlgTxt").textContent=txt;pending=fn;dlg.classList.add("show")};
+document.getElementById("no").addEventListener("click",()=>dlg.classList.remove("show"));
+document.getElementById("yes").addEventListener("click",()=>{dlg.classList.remove("show");if(pending)pending();save();render()});
+document.getElementById("unpack").addEventListener("click",()=>ask("Untick every packed item? Quantities stay as they are.",()=>S.forEach(g=>g.items.forEach(i=>i.p=false))));
+document.getElementById("reset").addEventListener("click",()=>ask("Reset everything? All quantities go back to 0 and items you added are removed.",()=>{S=fresh()}));
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
