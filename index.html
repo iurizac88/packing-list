@@ -35,7 +35,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .newcat{display:flex;gap:8px;margin:16px 0}
 .newcat input{flex:1;font:inherit;font-size:16px;padding:0 12px;height:48px;border-radius:12px;border:1px dashed var(--mute);background:var(--card);color:var(--ink)}
 .newcat button{height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--band);color:#fff;font-weight:500}
-.editing .chk{visibility:hidden}
+.editing .chk{display:none}
+.editing .row{grid-template-columns:minmax(0,1fr) auto;padding-left:12px}
+.ren{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:42px;padding:0 10px}
+.cathead{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.cathead .ren{font-weight:700;font-size:17px}
+.cathead small{flex:none;color:var(--mute);font-size:14px}
 .hero h1{margin:0;font-size:32px;line-height:1.05;font-weight:700}
 .meter{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .big{font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1}
@@ -108,7 +113,7 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
     <button id="unpack">Untick all</button>
     <button id="reset">Reset everything</button>
   </div>
-  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Tap Edit to add or delete categories and items. Everything is saved on this phone.</p>
+  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Tap Edit to rename, add or delete categories and items. Everything is saved on this phone.</p>
 </main>
 <div class="dlg" id="dlg"><div><p id="dlgTxt"></p><div class="btns"><button id="no">Cancel</button><button class="go" id="yes">Yes</button></div></div></div>
 <script>
@@ -139,10 +144,11 @@ function render(){
     const vis=g.items.filter(show);
     if(filter!=="all"&&!vis.length)continue;
     const take=g.items.filter(i=>i.q>0),done=take.filter(i=>i.p).length;
-    html+=`<section class="cat${g.open?"":" closed"}"><button data-tog="${gi}" aria-expanded="${g.open}"><span>${esc(g.c)}<em>▾</em></span><small>${done}/${take.length} packed</small></button><div class="rows">`;
+    html+=edit?`<section class="cat"><div class="cathead"><input class="ren" data-rcat="${gi}" value="${esc(g.c)}" aria-label="Category name" maxlength="60"><small>${g.items.length} items</small></div><div class="rows">`
+      :`<section class="cat${g.open?"":" closed"}"><button data-tog="${gi}" aria-expanded="${g.open}"><span>${esc(g.c)}<em>▾</em></span><small>${done}/${take.length} packed</small></button><div class="rows">`;
     html+=vis.map(i=>`<div class="row${i.q===0?" off":""}${i.p&&i.q>0?" done":""}" data-id="${i.id}">
       <button class="chk" data-a="p" ${i.q===0?"disabled":""} aria-label="Packed: ${esc(i.n)}" aria-pressed="${i.p}"><i>${i.p&&i.q>0?"✓":""}</i></button>
-      <span class="name">${esc(i.n)}</span>
+      ${edit?`<input class="ren" data-rid="${i.id}" value="${esc(i.n)}" aria-label="Item name" maxlength="80">`:`<span class="name">${esc(i.n)}</span>`}
       ${edit?`<button class="idel" data-a="x" aria-label="Delete ${esc(i.n)}">×</button>`:`<span class="qty"><button data-a="-" aria-label="Fewer ${esc(i.n)}">−</button><output>${i.q}</output><button data-a="+" aria-label="More ${esc(i.n)}">+</button></span>`}</div>`).join("");
     if(edit)html+=`<div class="catdel"><button data-delcat="${gi}">Delete category</button></div>`;
     if(filter==="all"||edit)html+=`<form class="add" data-g="${gi}"><input placeholder="Add an item…" aria-label="Add item to ${esc(g.c)}"><button>Add</button></form>`;
@@ -181,8 +187,16 @@ document.getElementById("newcat").addEventListener("submit",e=>{
   S.push({c:v,open:true,items:[]});inp.value="";save();render();
   const forms=list.querySelectorAll("form.add");if(forms.length)forms[forms.length-1].querySelector("input").focus();
 });
+list.addEventListener("change",e=>{
+  const t=e.target;if(!t.classList.contains("ren"))return;
+  const v=t.value.trim();
+  if(t.dataset.rcat!==undefined){const g=S[+t.dataset.rcat];if(v)g.c=v;else t.value=g.c}
+  else{const[,i]=find(+t.dataset.rid);if(i){if(v)i.n=v;else t.value=i.n}}
+  save();
+});
+list.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("ren")){e.preventDefault();e.target.blur()}});
 const editBtn=document.getElementById("edit");
-editBtn.addEventListener("click",()=>{edit=!edit;editBtn.setAttribute("aria-pressed",edit);editBtn.textContent=edit?"Done":"Edit";render()});
+editBtn.addEventListener("click",()=>{if(document.activeElement)document.activeElement.blur();edit=!edit;editBtn.setAttribute("aria-pressed",edit);editBtn.textContent=edit?"Done":"Edit";render()});
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
   filter=b.dataset.f;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();
 }));
