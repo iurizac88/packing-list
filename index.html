@@ -85,7 +85,7 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
 .note{color:var(--mute);font-size:13px;margin-top:14px}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
 .dlg.show{display:flex}
-.dlg div{background:var(--card);border-radius:16px;padding:20px;max-width:420px;width:100%}
+.dlg>div{background:var(--card);border-radius:16px;padding:20px;max-width:420px;width:100%}
 .dlg p{margin:0 0 16px}
 .dlg .btns{display:flex;gap:10px;justify-content:flex-end}
 .dlg button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
@@ -112,12 +112,38 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:none;color:inherit;font-weight:700;flex:none}
 .saved{color:var(--ok);font-size:14px;align-self:center}
+.listbtn{display:flex;align-items:center;gap:8px;border:0;background:none;color:#fff;padding:0;font:inherit;font-size:32px;font-weight:700;line-height:1.1;text-align:left;min-height:44px}
+.listbtn span{overflow-wrap:anywhere}
+.listbtn em{font-style:normal;font-size:18px;opacity:.8}
+.brand{font-size:13px;opacity:.75;margin:0 0 2px}
+.sheet{align-items:flex-end}
+.sheet>div{max-height:85vh;overflow:auto}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:18px}
+.lrow{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:4px 0}
+.lrow .open{flex:1;text-align:left;border:0;background:none;min-height:48px;padding:0 4px;font-size:16px}
+.lrow.cur .open{font-weight:700;color:var(--band)}
+@media(prefers-color-scheme:dark){.lrow.cur .open{color:#9db4ff}}
+.lrow .open small{color:var(--mute);font-weight:400;margin-left:6px}
+.lrow input{flex:1}
+.lrow .ic{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:18px}
+.lrow .ic.del{color:var(--acc)}
+#newlist{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+#newlist input{width:100%;font:inherit;font-size:16px;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.nlb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.nlb button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.nlb button.go{background:var(--band);border-color:var(--band);color:#fff}
+.hint{color:var(--mute);font-size:13px;margin:10px 0 0}
+.name,.cat>button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lifted{position:relative;z-index:6;box-shadow:0 10px 28px rgba(0,0,0,.28);background:var(--card);transform:scale(1.02)}
+.catdrag .rows{display:none}
+.catdrag .cat.lifted>button{background:color-mix(in srgb,var(--c) 30%,var(--card))}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="hero">
-  <div class="top"><h1>PackHelper</h1><button id="edit" aria-pressed="false">Edit</button></div>
+  <p class="brand">PackHelper</p>
+  <div class="top"><h1><button id="listbtn" class="listbtn" aria-haspopup="dialog"><span id="listname">My list</span><em>▾</em></button></h1><button id="edit" aria-pressed="false">Edit</button></div>
   <div class="meter"><div class="big" id="pk">0 / 0</div><span>packed</span></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="stats"><div><b id="sItems">0</b> items chosen</div><div><b id="sPcs">0</b> pieces</div><div><b id="sLeft">0</b> left to pack</div></div>
@@ -140,8 +166,14 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
     <button id="delall" class="danger">Delete all categories</button>
     <span class="saved" id="saved" hidden>Saved as default ✓</span>
   </div>
-  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Tap × to remove an item. Tap Edit to rename categories and items or change colours. "Set as default" saves the current list (with quantities) so "Reset to default" brings it back. Everything is saved on this phone.</p>
+  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Tap the list name at the top to switch, create or rename lists. Press and hold an item or a category name, then drag up or down to reorder. Tap × to remove an item. Tap Edit to rename categories and items or change colours. "Set as default" saves the current list (with quantities) so "Reset to default" brings it back. Everything is saved on this phone.</p>
 </main>
+<div class="dlg sheet" id="lists" role="dialog" aria-label="Your lists"><div>
+  <div class="shead"><b>Your lists</b><button class="ic" id="lclose" aria-label="Close" style="width:44px;height:44px;border:0;background:none;font-size:22px">×</button></div>
+  <div id="lrows"></div>
+  <form id="newlist"><input placeholder="New list name…" aria-label="New list name" maxlength="40"><div class="nlb"><button class="go">Create</button><button type="button" id="newempty">Create empty</button></div></form>
+  <p class="hint">"Create" starts from your default list (or the original one if you haven't set a default). "Create empty" starts with no categories.</p>
+</div></div>
 <div class="toast" id="toast" role="status"><span id="toastTxt"></span><button id="undo">Undo</button></div>
 <div class="dlg" id="dlg"><div><p id="dlgTxt"></p><div class="btns"><button id="no">Cancel</button><button class="go" id="yes">Yes</button></div></div></div>
 <script>
@@ -163,12 +195,19 @@ let id=0;
 const build=tpl=>{id=0;return tpl.map((g,gi)=>({c:g.c,col:g.col||COLS[gi%COLS.length][0],open:true,items:g.items.map(it=>({id:++id,n:it.n,q:it.q||0,p:false}))}))};
 const original=()=>Object.entries(BASE).map(([c,items])=>({c,items:items.map(n=>({n,q:0}))}));
 const loadDef=()=>{try{const r=localStorage.getItem(DKEY);return r?JSON.parse(r):null}catch(e){return null}};
-let S;
-try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);id=Math.max(0,...S.flatMap(g=>g.items.map(i=>i.id)))}}catch(e){}
-if(!S)S=build(loadDef()||original());
-S.forEach((g,gi)=>{if(!g.col)g.col=COLS[gi%COLS.length][0]});
+const LKEY="packhelper-lists";
+const setId=()=>{id=Math.max(0,...S.flatMap(g=>g.items.map(i=>i.id)))};
+let L=null,S;
+try{const r=localStorage.getItem(LKEY);if(r)L=JSON.parse(r)}catch(e){}
+if(!L||!L.lists||!L.lists.length){
+  let old=null;try{const raw=localStorage.getItem(KEY);if(raw)old=JSON.parse(raw)}catch(e){}
+  L={cur:1,next:2,lists:[{id:1,name:"My list",cats:old||build(loadDef()||original())}]};
+}
+const curList=()=>L.lists.find(x=>x.id===L.cur)||L.lists[0];
+S=curList().cats;L.cur=curList().id;setId();
+const fixCols=()=>S.forEach((g,gi)=>{if(!g.col)g.col=COLS[gi%COLS.length][0]});fixCols();
 let filter="all",edit=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{curList().cats=S;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}};
 const list=document.getElementById("list");
 const show=i=>filter==="all"||(filter==="taking"&&i.q>0)||(filter==="left"&&i.q>0&&!i.p)||(filter==="off"&&i.q===0);
 function render(){
@@ -178,8 +217,8 @@ function render(){
     if(filter!=="all"&&!edit&&!vis.length)continue;
     const take=g.items.filter(i=>i.q>0),done=take.filter(i=>i.p).length;
     const st=`style="--c:${colHex(g.col)}"`;
-    html+=edit?`<section class="cat" ${st}><div class="cathead"><input class="ren" data-rcat="${gi}" value="${esc(g.c)}" aria-label="Category name" maxlength="60"><small>${g.items.length} items</small><div class="swatches" role="group" aria-label="Colour">${COLS.map(([k,h])=>`<button class="sw" data-col="${k}" data-g="${gi}" style="--s:${h}" aria-label="${k}" aria-pressed="${g.col===k}"></button>`).join("")}</div></div><div class="rows">`
-      :`<section class="cat${g.open?"":" closed"}" ${st}><button data-tog="${gi}" aria-expanded="${g.open}"><span><i class="dot"></i>${esc(g.c)}<em>▾</em></span><small>${done}/${take.length} packed</small></button><div class="rows">`;
+    html+=edit?`<section class="cat" data-gi="${gi}" ${st}><div class="cathead"><input class="ren" data-rcat="${gi}" value="${esc(g.c)}" aria-label="Category name" maxlength="60"><small>${g.items.length} items</small><div class="swatches" role="group" aria-label="Colour">${COLS.map(([k,h])=>`<button class="sw" data-col="${k}" data-g="${gi}" style="--s:${h}" aria-label="${k}" aria-pressed="${g.col===k}"></button>`).join("")}</div></div><div class="rows">`
+      :`<section class="cat${g.open?"":" closed"}" data-gi="${gi}" ${st}><button data-tog="${gi}" aria-expanded="${g.open}"><span><i class="dot"></i>${esc(g.c)}<em>▾</em></span><small>${done}/${take.length} packed</small></button><div class="rows">`;
     html+=(edit?g.items:vis).map(i=>`<div class="row${i.q===0?" off":""}${i.p&&i.q>0?" done":""}" data-id="${i.id}">
       <button class="chk" data-a="p" ${i.q===0?"disabled":""} aria-label="Packed: ${esc(i.n)}" aria-pressed="${i.p}"><i>${i.p&&i.q>0?"✓":""}</i></button>
       ${edit?`<input class="ren" data-rid="${i.id}" value="${esc(i.n)}" aria-label="Item name" maxlength="80">`:`<span class="name">${esc(i.n)}</span>`}
@@ -197,12 +236,15 @@ function render(){
   document.getElementById("sPcs").textContent=take.reduce((a,i)=>a+i.q,0);
   document.getElementById("sLeft").textContent=take.length-pk;
   document.getElementById("delall").hidden=!S.length;
+  document.getElementById("listname").textContent=curList().name;
 }
 const find=rid=>{for(const g of S)for(const i of g.items)if(i.id===rid)return[g,i];return[]};
 const toast=document.getElementById("toast");let undoFn=null,tt=0;
 const showToast=(txt,fn)=>{document.getElementById("toastTxt").textContent=txt;undoFn=fn;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>{toast.classList.remove("show");undoFn=null},6000)};
 document.getElementById("undo").addEventListener("click",()=>{if(undoFn){undoFn();save();render()}toast.classList.remove("show");undoFn=null});
+let noClick=false;
 list.addEventListener("click",e=>{
+  if(noClick){noClick=false;e.preventDefault();e.stopPropagation();return}
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.tog!==undefined){const g=S[+t.dataset.tog];g.open=!g.open;save();render();return}
   if(t.dataset.col){S[+t.dataset.g].col=t.dataset.col;save();render();return}
@@ -254,6 +296,80 @@ document.getElementById("setdef").addEventListener("click",()=>ask("Save the cur
 document.getElementById("reset").addEventListener("click",()=>{const d=loadDef();
   ask(d?"Reset to your default list? Your saved default comes back, with nothing ticked.":"You haven't set a default yet, so this brings back the original list with all quantities at 0. Continue?",()=>{S=build(loadDef()||original())})});
 document.getElementById("orig").addEventListener("click",()=>ask("Restore the original list (8 categories, 106 items, quantities at 0)? Your saved default is kept.",()=>{S=build(original())}));
+/* ---- lists ---- */
+const sheet=document.getElementById("lists"),lrows=document.getElementById("lrows");
+let renaming=null;
+function renderLists(){
+  lrows.innerHTML=L.lists.map(l=>{const n=l.cats.reduce((a,g)=>a+g.items.length,0);
+    return renaming===l.id
+    ?`<div class="lrow"><input class="ren" data-lren="${l.id}" value="${esc(l.name)}" maxlength="40" aria-label="List name"><button class="ic" data-lok="${l.id}" aria-label="Save name">✓</button></div>`
+    :`<div class="lrow${l.id===L.cur?" cur":""}"><button class="open" data-lopen="${l.id}">${esc(l.name)}<small>${n} item${n===1?"":"s"}</small></button><button class="ic" data-lrn="${l.id}" aria-label="Rename ${esc(l.name)}">✎</button>${L.lists.length>1?`<button class="ic del" data-ldel="${l.id}" aria-label="Delete ${esc(l.name)}">×</button>`:""}</div>`}).join("");
+  const inp=lrows.querySelector("input");if(inp){inp.focus();inp.select()}
+}
+const switchTo=lid=>{save();L.cur=lid;S=curList().cats;fixCols();setId();save();render()};
+const finishRename=lid=>{const inp=lrows.querySelector(`[data-lren="${lid}"]`);const l=L.lists.find(x=>x.id===lid);
+  if(inp&&l&&inp.value.trim())l.name=inp.value.trim();renaming=null;save();renderLists();render()};
+document.getElementById("listbtn").addEventListener("click",()=>{renaming=null;renderLists();sheet.classList.add("show")});
+document.getElementById("lclose").addEventListener("click",()=>sheet.classList.remove("show"));
+sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.classList.remove("show")});
+lrows.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.lopen){switchTo(+t.dataset.lopen);sheet.classList.remove("show")}
+  else if(t.dataset.lrn){renaming=+t.dataset.lrn;renderLists()}
+  else if(t.dataset.lok)finishRename(+t.dataset.lok);
+  else if(t.dataset.ldel){const l=L.lists.find(x=>x.id===+t.dataset.ldel);
+    ask(`Delete the list "${l.name}"? This can't be undone.`,()=>{L.lists=L.lists.filter(x=>x!==l);if(L.cur===l.id){L.cur=L.lists[0].id;S=L.lists[0].cats;setId()}renderLists()})}
+});
+lrows.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.lren){e.preventDefault();finishRename(+e.target.dataset.lren)}});
+const createList=empty=>{const inp=document.querySelector("#newlist input");const name=inp.value.trim()||`List ${L.lists.length+1}`;
+  save();const nid=L.next||Math.max(...L.lists.map(x=>x.id))+1;L.next=nid+1;
+  L.lists.push({id:nid,name,cats:empty?[]:build(loadDef()||original())});inp.value="";
+  L.cur=nid;S=curList().cats;setId();save();render();sheet.classList.remove("show")};
+document.getElementById("newlist").addEventListener("submit",e=>{e.preventDefault();createList(false)});
+document.getElementById("newempty").addEventListener("click",()=>createList(true));
+/* ---- drag to reorder ---- */
+let pend=null,drag=null,raf=0;
+list.addEventListener("contextmenu",e=>{if(!edit&&e.target.closest(".name,.cat>button"))e.preventDefault()});
+list.addEventListener("pointerdown",e=>{
+  if(edit||drag||(e.pointerType==="mouse"&&e.button!==0))return;
+  const h=e.target.closest(".name,.cat>button");if(!h)return;
+  const kind=h.classList.contains("name")?"item":"cat";
+  const el=kind==="item"?h.closest(".row"):h.closest(".cat");
+  pend={x:e.clientX,y:e.clientY,t:setTimeout(()=>{pend=null;lift(kind,el,e.clientY)},380)};
+});
+const cancelPend=()=>{if(pend){clearTimeout(pend.t);pend=null}};
+function lift(kind,el,y){
+  if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+  if(kind==="cat"){document.body.classList.add("catdrag");const r=el.getBoundingClientRect();window.scrollBy(0,r.top+r.height/2-y)}
+  el.classList.add("lifted");
+  drag={kind,el,box:kind==="item"?el.parentElement:list,y};
+  const loop=()=>{if(!drag)return;const m=70;
+    if(drag.y<m)window.scrollBy(0,-10);else if(drag.y>innerHeight-m)window.scrollBy(0,10);
+    place();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+}
+function place(){
+  const sel=drag.kind==="item"?":scope>.row":":scope>.cat";
+  const sibs=[...drag.box.querySelectorAll(sel)].filter(x=>x!==drag.el);
+  let before=null;
+  for(const s of sibs){const r=s.getBoundingClientRect();if(drag.y<r.top+r.height/2){before=s;break}}
+  if(before){if(drag.el.nextElementSibling!==before)drag.box.insertBefore(drag.el,before)}
+  else if(sibs.length){const last=sibs[sibs.length-1];if(last.nextElementSibling!==drag.el)last.after(drag.el)}
+}
+document.addEventListener("pointermove",e=>{
+  if(pend&&Math.hypot(e.clientX-pend.x,e.clientY-pend.y)>10)cancelPend();
+  if(drag){drag.y=e.clientY;e.preventDefault()}
+},{passive:false});
+document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
+const drop=()=>{cancelPend();if(!drag)return;cancelAnimationFrame(raf);
+  const d=drag;drag=null;noClick=true;setTimeout(()=>noClick=false,350);
+  if(d.kind==="cat"){const order=[...list.querySelectorAll(":scope>.cat")].map(x=>+x.dataset.gi);S=order.map(i=>S[i])}
+  else{const g=S[+d.el.closest(".cat").dataset.gi];
+    const ids=[...d.box.querySelectorAll(":scope>.row")].map(x=>+x.dataset.id);
+    const slots=g.items.map((it,ix)=>ids.includes(it.id)?ix:-1).filter(ix=>ix>=0);
+    const byId=new Map(g.items.map(it=>[it.id,it]));const copy=g.items.slice();
+    slots.forEach((ix,k)=>{copy[ix]=byId.get(ids[k])});g.items=copy}
+  document.body.classList.remove("catdrag");save();render()};
+document.addEventListener("pointerup",drop);
+document.addEventListener("pointercancel",()=>{if(!drag)cancelPend();else drop()});
 document.getElementById("delall").addEventListener("click",()=>ask(`Delete all ${S.length} categories and every item in them?`,()=>{S=[]}));
 render();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
