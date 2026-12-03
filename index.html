@@ -25,14 +25,20 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.hero{background:var(--band);color:#fff;padding:calc(22px + env(safe-area-inset-top)) max(5vw,16px) 20px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-#edit{min-height:40px;padding:0 16px;border-radius:20px;border:1px solid rgba(255,255,255,.6);background:none;color:#fff;font-weight:500}
+.hero{position:relative;background:var(--band);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(4vw,14px) 12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.ttl{min-width:0}
+.acts{display:flex;gap:6px;flex:none}
+.hbtn{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.55);background:none;color:#fff;font-weight:500}
+.hbtn.round{width:40px;padding:0;font-size:20px;line-height:1}
+.hbtn[aria-expanded=true]{background:rgba(255,255,255,.18)}
+
 #edit[aria-pressed=true]{background:#fff;color:var(--band)}
 .catdel{display:flex;justify-content:flex-end;padding:8px 12px;border-top:1px solid var(--line)}
 .catdel button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--acc);background:none;color:var(--acc)}
 .idel{width:40px;height:40px;border:0;border-radius:20px;background:none;color:var(--acc);font-size:22px;line-height:1}
-.newcat{display:flex;gap:8px;margin:16px 0}
+.newcat{display:flex;gap:8px;margin:12px 0 0}
+.newcat[hidden]{display:none}
 .newcat input{flex:1;font:inherit;font-size:16px;padding:0 12px;height:48px;border-radius:12px;border:1px dashed var(--mute);background:var(--card);color:var(--ink)}
 .newcat button{height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--band);color:#fff;font-weight:500}
 .editing .chk{display:none}
@@ -42,17 +48,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .cathead{display:flex;align-items:center;gap:10px;padding:10px 12px}
 .cathead .ren{font-weight:700;font-size:17px}
 .cathead small{flex:none;color:var(--mute);font-size:14px}
-.hero h1{margin:0;font-size:32px;line-height:1.05;font-weight:700}
-.meter{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.big{font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1}
+.hero h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}
+.prog{display:flex;align-items:center;gap:12px}
+.meter{display:flex;align-items:baseline;gap:6px;flex:none}
+.meter b{font-size:22px}
 .meter span{opacity:.85}
-.bar{height:10px;background:rgba(255,255,255,.22);border-radius:6px;margin:14px 0 12px;overflow:hidden}
+.bar{flex:1;height:8px;background:rgba(255,255,255,.22);border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .3s}
-.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;opacity:.92}
-.stats b{font-size:17px}
-.tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}
-.tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;opacity:.88;margin-top:6px}
+.stats b{font-size:14px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px max(4vw,12px);background:var(--bg);border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.addcat{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:0!important;background:var(--band)!important;color:#fff!important;font-weight:500;font-size:14px}
+.chips button{flex:none;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
 .cat{background:var(--card);border-radius:14px;margin:12px 0;border:1px solid var(--line);overflow:hidden}
 .cat>button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:0;background:none;font-weight:700;font-size:17px;min-height:52px;text-align:left}
@@ -112,10 +122,10 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:none;color:inherit;font-weight:700;flex:none}
 .saved{color:var(--ok);font-size:14px;align-self:center}
-.listbtn{display:flex;align-items:center;gap:8px;border:0;background:none;color:#fff;padding:0;font:inherit;font-size:32px;font-weight:700;line-height:1.1;text-align:left;min-height:44px}
+.listbtn{display:flex;align-items:center;gap:8px;border:0;background:none;color:#fff;padding:0;font:inherit;font-size:24px;font-weight:700;line-height:1.15;text-align:left;min-height:36px}
 .listbtn span{overflow-wrap:anywhere}
 .listbtn em{font-style:normal;font-size:18px;opacity:.8}
-.brand{font-size:13px;opacity:.75;margin:0 0 2px}
+.brand{font-size:12px;opacity:.7;margin:0}
 .sheet{align-items:flex-end}
 .sheet>div{max-height:85vh;overflow:auto}
 .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:18px}
@@ -137,36 +147,51 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
 .lifted{position:relative;z-index:6;box-shadow:0 10px 28px rgba(0,0,0,.28);background:var(--card);transform:scale(1.02)}
 .catdrag .rows{display:none}
 .catdrag .cat.lifted>button{background:color-mix(in srgb,var(--c) 30%,var(--card))}
+.menu{position:absolute;right:max(4vw,14px);top:calc(58px + env(safe-area-inset-top));z-index:30;min-width:230px;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:6px;display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.menu button{text-align:left;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;font-size:15px}
+.menu button:active,.menu button:hover{background:var(--bg)}
+.menu button.danger{color:var(--acc)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+main{padding-top:4px}
+#list .cat:first-child{margin-top:12px}
+#help-txt{white-space:pre-line}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="hero">
-  <p class="brand">PackHelper</p>
-  <div class="top"><h1><button id="listbtn" class="listbtn" aria-haspopup="dialog"><span id="listname">My list</span><em>▾</em></button></h1><button id="edit" aria-pressed="false">Edit</button></div>
-  <div class="meter"><div class="big" id="pk">0 / 0</div><span>packed</span></div>
-  <div class="bar"><i id="bar"></i></div>
-  <div class="stats"><div><b id="sItems">0</b> items chosen</div><div><b id="sPcs">0</b> pieces</div><div><b id="sLeft">0</b> left to pack</div></div>
+  <div class="top">
+    <div class="ttl"><p class="brand">PackHelper</p><h1><button id="listbtn" class="listbtn" aria-haspopup="dialog"><span id="listname">My list</span><em>▾</em></button></h1></div>
+    <div class="acts"><button id="edit" class="hbtn" aria-pressed="false">Edit</button><button id="more" class="hbtn round" aria-label="More options" aria-haspopup="menu" aria-expanded="false">⋯</button></div>
+  </div>
+  <div class="prog"><div class="meter"><b id="pk">0 / 0</b><span>packed</span></div><div class="bar"><i id="bar"></i></div></div>
+  <div class="stats"><span><b id="sItems">0</b> chosen</span><span><b id="sPcs">0</b> pieces</span><span><b id="sLeft">0</b> left</span></div>
+  <div class="menu" id="menu" role="menu" hidden>
+    <button role="menuitem" id="expand">Expand / collapse all</button>
+    <button role="menuitem" id="unpack">Untick all</button>
+    <hr>
+    <button role="menuitem" id="setdef">Set as default</button>
+    <button role="menuitem" id="reset">Reset to default</button>
+    <button role="menuitem" id="orig">Restore original list</button>
+    <hr>
+    <button role="menuitem" id="delall" class="danger">Delete all categories</button>
+    <hr>
+    <button role="menuitem" id="help">How to use</button>
+  </div>
 </header>
 <nav class="tabs" aria-label="Filter">
-  <button data-f="all" aria-pressed="true">All</button>
-  <button data-f="taking" aria-pressed="false">Taking</button>
-  <button data-f="left" aria-pressed="false">Left to pack</button>
-  <button data-f="off" aria-pressed="false">Not taking</button>
+  <div class="chips">
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="taking" aria-pressed="false">Taking</button>
+    <button data-f="left" aria-pressed="false">Left to pack</button>
+    <button data-f="off" aria-pressed="false">Not taking</button>
+  </div>
+  <button id="addcat" class="addcat" aria-label="New category">＋ Category</button>
 </nav>
 <main>
+  <form class="newcat" id="newcat" hidden><input placeholder="New category name…" aria-label="New category name" maxlength="60"><button>Add</button></form>
   <div id="list"></div>
-  <form class="newcat" id="newcat"><input placeholder="New category…" aria-label="New category name" maxlength="60"><button>Add category</button></form>
-  <div class="foot">
-    <button id="expand">Expand / collapse all</button>
-    <button id="unpack">Untick all</button>
-    <button id="setdef" class="prim">Set as default</button>
-    <button id="reset">Reset to default</button>
-    <button id="orig">Restore original list</button>
-    <button id="delall" class="danger">Delete all categories</button>
-    <span class="saved" id="saved" hidden>Saved as default ✓</span>
-  </div>
-  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Tap the list name at the top to switch, create or rename lists. Double-tap a name to rename it. Press and hold an item or a category name, then drag up or down to reorder. Tap × to remove an item. Tap Edit to rename categories and items or change colours. "Set as default" saves the current list (with quantities) so "Reset to default" brings it back. Everything is saved on this phone.</p>
 </main>
 <div class="dlg sheet" id="lists" role="dialog" aria-label="Your lists"><div>
   <div class="shead"><b>Your lists</b><button class="ic" id="lclose" aria-label="Close" style="width:44px;height:44px;border:0;background:none;font-size:22px">×</button></div>
@@ -242,7 +267,7 @@ function render(){
 }
 const find=rid=>{for(const g of S)for(const i of g.items)if(i.id===rid)return[g,i];return[]};
 const toast=document.getElementById("toast");let undoFn=null,tt=0;
-const showToast=(txt,fn)=>{document.getElementById("toastTxt").textContent=txt;undoFn=fn;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>{toast.classList.remove("show");undoFn=null},6000)};
+const showToast=(txt,fn)=>{document.getElementById("toastTxt").textContent=txt;undoFn=fn;document.getElementById("undo").hidden=!fn;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>{toast.classList.remove("show");undoFn=null},6000)};
 document.getElementById("undo").addEventListener("click",()=>{if(undoFn){undoFn();save();render()}toast.classList.remove("show");undoFn=null});
 let noClick=false;
 list.addEventListener("click",e=>{
@@ -276,11 +301,15 @@ list.addEventListener("submit",e=>{
   if(!v)return;const g=S[+f.dataset.g];g.open=true;g.items.push({id:++id,n:v,q:1,p:false});save();render();
   const again=list.querySelector(`form[data-g="${f.dataset.g}"] input`);if(again)again.focus();
 });
+const ncf=document.getElementById("newcat");
+document.getElementById("addcat").addEventListener("click",()=>{ncf.hidden=!ncf.hidden;if(!ncf.hidden){window.scrollTo({top:0});ncf.querySelector("input").focus()}});
+ncf.querySelector("input").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";ncf.hidden=true}});
+ncf.querySelector("input").addEventListener("blur",e=>{setTimeout(()=>{if(!e.target.value.trim()&&document.activeElement!==e.target)ncf.hidden=true},150)});
 document.getElementById("newcat").addEventListener("submit",e=>{
   e.preventDefault();const inp=e.target.querySelector("input"),v=inp.value.trim();if(!v)return;
   const used=S.map(g=>g.col),free=COLS.find(c=>!used.includes(c[0]));
-  S.push({c:v,col:(free||COLS[S.length%COLS.length])[0],open:true,items:[]});inp.value="";save();render();
-  const forms=list.querySelectorAll("form.add");if(forms.length)forms[forms.length-1].querySelector("input").focus();
+  S.unshift({c:v,col:(free||COLS[S.length%COLS.length])[0],open:true,items:[]});inp.value="";ncf.hidden=true;save();render();
+  const f0=list.querySelector("form.add input");if(f0)f0.focus();
 });
 list.addEventListener("change",e=>{
   const t=e.target;if(!t.classList.contains("ren"))return;
@@ -297,22 +326,30 @@ list.addEventListener("keydown",e=>{if(!e.target.classList.contains("ren"))retur
     if(t.dataset.rcat!==undefined)t.value=S[+t.dataset.rcat].c;else{const[,i]=find(+t.dataset.rid);if(i)t.value=i.n}t.blur()}});
 const editBtn=document.getElementById("edit");
 editBtn.addEventListener("click",()=>{if(document.activeElement)document.activeElement.blur();edit=!edit;editBtn.setAttribute("aria-pressed",edit);editBtn.textContent=edit?"Done":"Edit";render()});
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
-  filter=b.dataset.f;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();
+document.querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>{
+  filter=b.dataset.f;document.querySelectorAll(".chips button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();
 }));
 document.getElementById("expand").addEventListener("click",()=>{const o=!S.every(g=>g.open);S.forEach(g=>g.open=o);save();render()});
 const dlg=document.getElementById("dlg");let pending=null;
-const ask=(txt,fn)=>{document.getElementById("dlgTxt").textContent=txt;pending=fn;dlg.classList.add("show")};
+const ask=(txt,fn,info)=>{const p=document.getElementById("dlgTxt");p.textContent=txt;p.style.whiteSpace="pre-line";pending=fn;
+  document.getElementById("no").hidden=!!info;document.getElementById("yes").textContent=info?"OK":"Yes";dlg.classList.add("show")};
 document.getElementById("no").addEventListener("click",()=>dlg.classList.remove("show"));
 document.getElementById("yes").addEventListener("click",()=>{dlg.classList.remove("show");if(pending)pending();save();render()});
 document.getElementById("unpack").addEventListener("click",()=>ask("Untick every packed item? Quantities stay as they are.",()=>S.forEach(g=>g.items.forEach(i=>i.p=false))));
 document.getElementById("setdef").addEventListener("click",()=>ask("Save the current categories, items, colours and quantities as your default list?",()=>{
   try{localStorage.setItem(DKEY,JSON.stringify(S.map(g=>({c:g.c,col:g.col,items:g.items.map(i=>({n:i.n,q:i.q}))}))))}catch(e){}
-  const m=document.getElementById("saved");m.hidden=false;setTimeout(()=>m.hidden=true,3000);
+  showToast("Saved as default ✓",null);
 }));
 document.getElementById("reset").addEventListener("click",()=>{const d=loadDef();
   ask(d?"Reset to your default list? Your saved default comes back, with nothing ticked.":"You haven't set a default yet, so this brings back the original list with all quantities at 0. Continue?",()=>{S=build(loadDef()||original())})});
 document.getElementById("orig").addEventListener("click",()=>ask("Restore the original list (8 categories, 106 items, quantities at 0)? Your saved default is kept.",()=>{S=build(original())}));
+/* ---- menu ---- */
+const menu=document.getElementById("menu"),moreBtn=document.getElementById("more");
+const closeMenu=()=>{menu.hidden=true;moreBtn.setAttribute("aria-expanded","false")};
+moreBtn.addEventListener("click",e=>{e.stopPropagation();const o=menu.hidden;menu.hidden=!o;moreBtn.setAttribute("aria-expanded",String(o))});
+menu.addEventListener("click",e=>{if(e.target.closest("button"))closeMenu()});
+document.addEventListener("pointerdown",e=>{if(!menu.hidden&&!menu.contains(e.target)&&!moreBtn.contains(e.target))closeMenu()},true);
+document.getElementById("help").addEventListener("click",()=>ask("• Tap + / − to choose how many to bring (0 = not taking), then tick the box once it's packed.\n• Tap the list name to switch, create or rename lists.\n• Double-tap a name to rename it.\n• Press and hold a name, then drag to reorder.\n• Tap × to remove an item (Undo appears for a few seconds).\n• ＋ Category adds a category at the top.\n• Edit lets you rename everything and change category colours.\n• Set as default saves this list; Reset to default brings it back.\n• Everything is saved on this phone and works offline.",null,true));
 /* ---- lists ---- */
 const sheet=document.getElementById("lists"),lrows=document.getElementById("lrows");
 let renaming=null;
