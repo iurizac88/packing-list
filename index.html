@@ -57,7 +57,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .bar i{display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .3s}
 .stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;opacity:.88;margin-top:6px}
 .stats b{font-size:14px}
-.tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px max(4vw,12px);background:var(--bg);border-bottom:1px solid var(--line)}
+.appbar{position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.tabs{display:flex;gap:8px;align-items:center;padding:8px max(4vw,12px);background:var(--bg);border-bottom:1px solid var(--line)}
 .chips{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .addcat{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:0!important;background:var(--band)!important;color:#fff!important;font-weight:500;font-size:14px}
@@ -85,9 +86,9 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .qty button{color:#9db4ff}}
 .qty output{width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .row.off .qty output{color:var(--mute);font-weight:500}
-.add{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
-.add input{flex:1;font:inherit;font-size:16px;padding:0 12px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.add button{height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--band);color:#fff;font-weight:500}
+.add{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--c) 5%,var(--card))}
+.add input{flex:1;font:inherit;font-size:16px;padding:0 12px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.add button{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--band);color:#fff;font-weight:500}
 .del{border:0;background:none;color:var(--mute);font-size:13px;padding:0 4px;height:44px}
 .foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .foot button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
@@ -160,6 +161,7 @@ main{padding-top:4px}
 </style>
 </head>
 <body>
+<div class="appbar">
 <header class="hero">
   <div class="top">
     <div class="ttl"><p class="brand">PackHelper</p><h1><button id="listbtn" class="listbtn" aria-haspopup="dialog"><span id="listname">My list</span><em>▾</em></button></h1></div>
@@ -189,6 +191,7 @@ main{padding-top:4px}
   </div>
   <button id="addcat" class="addcat" aria-label="New category">＋ Category</button>
 </nav>
+</div>
 <main>
   <form class="newcat" id="newcat" hidden><input placeholder="New category name…" aria-label="New category name" maxlength="60"><button>Add</button></form>
   <div id="list"></div>
@@ -245,11 +248,11 @@ function render(){
     html+=edit?`<section class="cat" data-gi="${gi}" ${st}><div class="cathead"><input class="ren" data-rcat="${gi}" value="${esc(g.c)}" aria-label="Category name" maxlength="60"><small>${g.items.length} items</small><div class="swatches" role="group" aria-label="Colour">${COLS.map(([k,h])=>`<button class="sw" data-col="${k}" data-g="${gi}" style="--s:${h}" aria-label="${k}" aria-pressed="${g.col===k}"></button>`).join("")}</div></div><div class="rows">`
       :ren&&ren.cat===gi?`<section class="cat" data-gi="${gi}" ${st}><div class="cathead"><input class="ren quick" data-rcat="${gi}" value="${esc(g.c)}" aria-label="Category name" maxlength="60"><small>${done}/${take.length} packed</small></div><div class="rows">`
       :`<section class="cat${g.open?"":" closed"}" data-gi="${gi}" ${st}><button data-tog="${gi}" aria-expanded="${g.open}"><span><i class="dot"></i>${esc(g.c)}<em>▾</em></span><small>${done}/${take.length} packed</small></button><div class="rows">`;
+    if(filter==="all"||edit)html+=`<form class="add" data-g="${gi}"><input placeholder="Add an item…" aria-label="Add item to ${esc(g.c)}" enterkeyhint="done"><button>Add</button></form>`;
     html+=(edit?g.items:vis).map(i=>`<div class="row${i.q===0?" off":""}${i.p&&i.q>0?" done":""}" data-id="${i.id}">
       <button class="chk" data-a="p" ${i.q===0?"disabled":""} aria-label="Packed: ${esc(i.n)}" aria-pressed="${i.p}"><i>${i.p&&i.q>0?"✓":""}</i></button>
       ${edit?`<input class="ren" data-rid="${i.id}" value="${esc(i.n)}" aria-label="Item name" maxlength="80">`:(ren&&ren.item===i.id?`<input class="ren quick" data-rid="${i.id}" value="${esc(i.n)}" aria-label="Item name" maxlength="80">`:`<span class="name">${esc(i.n)}</span>`)}
       ${edit?`<button class="idel" data-a="x" aria-label="Delete ${esc(i.n)}">×</button>`:`<span class="qty"><button data-a="-" aria-label="Fewer ${esc(i.n)}">−</button><output>${i.q}</output><button data-a="+" aria-label="More ${esc(i.n)}">+</button></span><button class="rm" data-a="x" aria-label="Remove ${esc(i.n)}">×</button>`}</div>`).join("");
-    if(filter==="all"||edit)html+=`<form class="add" data-g="${gi}"><input placeholder="Add an item…" aria-label="Add item to ${esc(g.c)}"><button>Add</button></form>`;
     html+=`<div class="catact">${g.items.length?`<button data-clear="${gi}">Clear all items</button>`:""}${edit?`<button class="danger" data-delcat="${gi}">Delete category</button>`:""}</div>`;
     html+=`</div></section>`;
   }
@@ -298,7 +301,7 @@ list.addEventListener("click",e=>{
 });
 list.addEventListener("submit",e=>{
   e.preventDefault();const f=e.target,inp=f.querySelector("input"),v=inp.value.trim();
-  if(!v)return;const g=S[+f.dataset.g];g.open=true;g.items.push({id:++id,n:v,q:1,p:false});save();render();
+  if(!v)return;const g=S[+f.dataset.g];g.open=true;g.items.unshift({id:++id,n:v,q:1,p:false});save();render();
   const again=list.querySelector(`form[data-g="${f.dataset.g}"] input`);if(again)again.focus();
 });
 const ncf=document.getElementById("newcat");
@@ -395,16 +398,19 @@ function lift(kind,el,y){
   if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
   if(kind==="cat"){document.body.classList.add("catdrag");const r=el.getBoundingClientRect();window.scrollBy(0,r.top+r.height/2-y)}
   el.classList.add("lifted");
-  drag={kind,el,box:kind==="item"?el.parentElement:list,y};
+  const rr=el.getBoundingClientRect();
+  drag={kind,el,box:kind==="item"?el.parentElement:list,y,off:y-(rr.top+rr.height/2)};
+  const topEdge=document.querySelector(".appbar").getBoundingClientRect().bottom;
   const loop=()=>{if(!drag)return;const m=70;
-    if(drag.y<m)window.scrollBy(0,-10);else if(drag.y>innerHeight-m)window.scrollBy(0,10);
+    if(drag.y<topEdge+m)window.scrollBy(0,-10);else if(drag.y>innerHeight-m)window.scrollBy(0,10);
     place();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
 }
 function place(){
   const sel=drag.kind==="item"?":scope>.row":":scope>.cat";
   const sibs=[...drag.box.querySelectorAll(sel)].filter(x=>x!==drag.el);
   let before=null;
-  for(const s of sibs){const r=s.getBoundingClientRect();if(drag.y<r.top+r.height/2){before=s;break}}
+  const py=drag.y-drag.off;
+  for(const s of sibs){const r=s.getBoundingClientRect();if(py<r.top+r.height/2){before=s;break}}
   if(before){if(drag.el.nextElementSibling!==before)drag.box.insertBefore(drag.el,before)}
   else if(sibs.length){const last=sibs[sibs.length-1];if(last.nextElementSibling!==drag.el)last.after(drag.el)}
 }
