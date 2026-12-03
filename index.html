@@ -166,7 +166,7 @@ main{max-width:720px;margin:0 auto;padding:12px max(4vw,12px) 40px}
     <button id="delall" class="danger">Delete all categories</button>
     <span class="saved" id="saved" hidden>Saved as default ✓</span>
   </div>
-  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Tap the list name at the top to switch, create or rename lists. Press and hold an item or a category name, then drag up or down to reorder. Tap × to remove an item. Tap Edit to rename categories and items or change colours. "Set as default" saves the current list (with quantities) so "Reset to default" brings it back. Everything is saved on this phone.</p>
+  <p class="note">Tap + to choose how many to bring (0 = not taking), then tick the box once it's in the suitcase. Tap the list name at the top to switch, create or rename lists. Double-tap a name to rename it. Press and hold an item or a category name, then drag up or down to reorder. Tap × to remove an item. Tap Edit to rename categories and items or change colours. "Set as default" saves the current list (with quantities) so "Reset to default" brings it back. Everything is saved on this phone.</p>
 </main>
 <div class="dlg sheet" id="lists" role="dialog" aria-label="Your lists"><div>
   <div class="shead"><b>Your lists</b><button class="ic" id="lclose" aria-label="Close" style="width:44px;height:44px;border:0;background:none;font-size:22px">×</button></div>
@@ -206,7 +206,7 @@ if(!L||!L.lists||!L.lists.length){
 const curList=()=>L.lists.find(x=>x.id===L.cur)||L.lists[0];
 S=curList().cats;L.cur=curList().id;setId();
 const fixCols=()=>S.forEach((g,gi)=>{if(!g.col)g.col=COLS[gi%COLS.length][0]});fixCols();
-let filter="all",edit=false;
+let filter="all",edit=false,ren=null,lastTap={k:"",t:0};
 const save=()=>{curList().cats=S;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}};
 const list=document.getElementById("list");
 const show=i=>filter==="all"||(filter==="taking"&&i.q>0)||(filter==="left"&&i.q>0&&!i.p)||(filter==="off"&&i.q===0);
@@ -218,10 +218,11 @@ function render(){
     const take=g.items.filter(i=>i.q>0),done=take.filter(i=>i.p).length;
     const st=`style="--c:${colHex(g.col)}"`;
     html+=edit?`<section class="cat" data-gi="${gi}" ${st}><div class="cathead"><input class="ren" data-rcat="${gi}" value="${esc(g.c)}" aria-label="Category name" maxlength="60"><small>${g.items.length} items</small><div class="swatches" role="group" aria-label="Colour">${COLS.map(([k,h])=>`<button class="sw" data-col="${k}" data-g="${gi}" style="--s:${h}" aria-label="${k}" aria-pressed="${g.col===k}"></button>`).join("")}</div></div><div class="rows">`
+      :ren&&ren.cat===gi?`<section class="cat" data-gi="${gi}" ${st}><div class="cathead"><input class="ren quick" data-rcat="${gi}" value="${esc(g.c)}" aria-label="Category name" maxlength="60"><small>${done}/${take.length} packed</small></div><div class="rows">`
       :`<section class="cat${g.open?"":" closed"}" data-gi="${gi}" ${st}><button data-tog="${gi}" aria-expanded="${g.open}"><span><i class="dot"></i>${esc(g.c)}<em>▾</em></span><small>${done}/${take.length} packed</small></button><div class="rows">`;
     html+=(edit?g.items:vis).map(i=>`<div class="row${i.q===0?" off":""}${i.p&&i.q>0?" done":""}" data-id="${i.id}">
       <button class="chk" data-a="p" ${i.q===0?"disabled":""} aria-label="Packed: ${esc(i.n)}" aria-pressed="${i.p}"><i>${i.p&&i.q>0?"✓":""}</i></button>
-      ${edit?`<input class="ren" data-rid="${i.id}" value="${esc(i.n)}" aria-label="Item name" maxlength="80">`:`<span class="name">${esc(i.n)}</span>`}
+      ${edit?`<input class="ren" data-rid="${i.id}" value="${esc(i.n)}" aria-label="Item name" maxlength="80">`:(ren&&ren.item===i.id?`<input class="ren quick" data-rid="${i.id}" value="${esc(i.n)}" aria-label="Item name" maxlength="80">`:`<span class="name">${esc(i.n)}</span>`)}
       ${edit?`<button class="idel" data-a="x" aria-label="Delete ${esc(i.n)}">×</button>`:`<span class="qty"><button data-a="-" aria-label="Fewer ${esc(i.n)}">−</button><output>${i.q}</output><button data-a="+" aria-label="More ${esc(i.n)}">+</button></span><button class="rm" data-a="x" aria-label="Remove ${esc(i.n)}">×</button>`}</div>`).join("");
     if(filter==="all"||edit)html+=`<form class="add" data-g="${gi}"><input placeholder="Add an item…" aria-label="Add item to ${esc(g.c)}"><button>Add</button></form>`;
     html+=`<div class="catact">${g.items.length?`<button data-clear="${gi}">Clear all items</button>`:""}${edit?`<button class="danger" data-delcat="${gi}">Delete category</button>`:""}</div>`;
@@ -229,6 +230,7 @@ function render(){
   }
   list.innerHTML=html||`<p class="empty">${S.length?"Nothing here.":"No categories yet. Add one below."}</p>`;
   document.body.classList.toggle("editing",edit);
+  const q=list.querySelector("input.quick");if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(e){}}
   const all=S.flatMap(g=>g.items),take=all.filter(i=>i.q>0),pk=take.filter(i=>i.p).length;
   document.getElementById("pk").textContent=`${pk} / ${take.length}`;
   document.getElementById("bar").style.width=take.length?`${pk/take.length*100}%`:"0";
@@ -245,6 +247,16 @@ document.getElementById("undo").addEventListener("click",()=>{if(undoFn){undoFn(
 let noClick=false;
 list.addEventListener("click",e=>{
   if(noClick){noClick=false;e.preventDefault();e.stopPropagation();return}
+  if(!edit&&!ren){
+    const nm=e.target.closest(".name"),hd=e.target.closest(".cat>button");
+    const k=nm?"i"+nm.closest(".row").dataset.id:hd?"c"+hd.dataset.tog:"";
+    if(k){const now=Date.now();
+      if(lastTap.k===k&&now-lastTap.t<400){lastTap={k:"",t:0};
+        if(nm){ren={item:+nm.closest(".row").dataset.id}}
+        else{const g=S[+hd.dataset.tog];g.open=!g.open;ren={cat:+hd.dataset.tog}}
+        render();return}
+      lastTap={k,t:now}}
+  }
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.tog!==undefined){const g=S[+t.dataset.tog];g.open=!g.open;save();render();return}
   if(t.dataset.col){S[+t.dataset.g].col=t.dataset.col;save();render();return}
@@ -277,7 +289,12 @@ list.addEventListener("change",e=>{
   else{const[,i]=find(+t.dataset.rid);if(i){if(v)i.n=v;else t.value=i.n}}
   save();
 });
-list.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("ren")){e.preventDefault();e.target.blur()}});
+list.addEventListener("focusout",e=>{if(e.target.classList.contains("quick")){
+  e.target.dispatchEvent(new Event("change",{bubbles:true}));ren=null;setTimeout(render,0)}});
+list.addEventListener("keydown",e=>{if(!e.target.classList.contains("ren"))return;
+  if(e.key==="Enter"){e.preventDefault();e.target.blur()}
+  else if(e.key==="Escape"&&e.target.classList.contains("quick")){const t=e.target;
+    if(t.dataset.rcat!==undefined)t.value=S[+t.dataset.rcat].c;else{const[,i]=find(+t.dataset.rid);if(i)t.value=i.n}t.blur()}});
 const editBtn=document.getElementById("edit");
 editBtn.addEventListener("click",()=>{if(document.activeElement)document.activeElement.blur();edit=!edit;editBtn.setAttribute("aria-pressed",edit);editBtn.textContent=edit?"Done":"Edit";render()});
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
